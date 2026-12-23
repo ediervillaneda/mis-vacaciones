@@ -125,6 +125,12 @@ npm run preview   # sirve dist/
 
 `dist/` es un sitio estático con rutas relativas: se puede publicar en cualquier servidor o subcarpeta.
 
+### Publicación
+
+Sitio: <https://vacaciones.edier.me>
+
+Cada `push` a `main` lo publica en Cloudflare Workers: corre las pruebas, compila y despliega según `wrangler.jsonc`. Si una prueba falla, no se publica.
+
 ### Estructura
 
 ```
