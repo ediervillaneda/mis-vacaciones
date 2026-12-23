@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import NumberStepper from './components/NumberStepper.vue'
 import DayStrip from './components/DayStrip.vue'
 import RangeCalendar from './components/RangeCalendar.vue'
 import { toCsv } from './lib/csv'
@@ -8,23 +9,34 @@ import { holidaysBetween } from './lib/holidays'
 import { rank, simulate, type Vacation } from './lib/vacation'
 
 const now = today()
-const lastYear = yearOf(now) + 2
+const currentYear = yearOf(now)
+const lastYear = currentYear + 3
 // Un año extra a cada lado: un descanso puede cruzar el cambio de año.
-const holidays = holidaysBetween(yearOf(now) - 1, lastYear + 1)
-const maxDate = `${lastYear}-12-31`
+const holidays = holidaysBetween(currentYear - 1, lastYear + 1)
 
 const days = ref(15)
+// Las vacaciones se planean para el año que viene.
+const year = ref(currentYear + 1)
 const date = ref<IsoDate>('')
 const picked = ref<Vacation>()
-const touched = ref(false)
+
+const minDate = computed(() => (year.value === currentYear ? now : `${year.value}-01-01`))
+const maxDate = computed(() => `${year.value}-12-31`)
+watch(year, () => {
+  date.value = ''
+  picked.value = undefined
+})
 
 const valid = computed(() => Number.isInteger(days.value) && days.value >= 1 && days.value <= 90)
-const ranking = computed(() => (valid.value ? rank(now, lastYear, days.value, holidays) : []))
+const inRange = computed(() => date.value >= minDate.value && date.value <= maxDate.value)
+// La fecha elegida es también el punto de partida del ranking.
+const from = computed(() => (inRange.value ? date.value : minDate.value))
+const ranking = computed(() => (valid.value ? rank(from.value, year.value, days.value, holidays) : []))
 
 const custom = computed(() => {
-  if (!valid.value || !date.value || date.value < now || date.value > maxDate) return undefined
+  if (!valid.value || !inRange.value) return undefined
   const result = simulate(date.value, days.value, holidays)
-  return yearOf(result.returnDay) <= lastYear ? result : undefined
+  return yearOf(result.end) <= year.value ? result : undefined
 })
 
 const selected = computed(() => {
@@ -33,10 +45,6 @@ const selected = computed(() => {
 })
 
 const longest = computed(() => ranking.value[0]?.calendarDays ?? 1)
-
-function step(delta: number) {
-  days.value = Math.min(90, Math.max(1, Math.round(Number(days.value) || 0) + delta))
-}
 
 function download() {
   const url = URL.createObjectURL(new Blob([toCsv(ranking.value)], { type: 'text/csv' }))
@@ -57,15 +65,31 @@ function download() {
     <header>
       <h1>
         Con
-        <span class="stepper" :class="{ hint: !touched }" @pointerdown="touched = true" @keydown="touched = true">
-          <button type="button" aria-label="Un día menos" :disabled="!(days > 1)" @click="step(-1)">−</button>
-          <input v-model.number="days" type="number" inputmode="numeric" min="1" max="90" aria-label="Días hábiles disponibles" />
-          <button type="button" aria-label="Un día más" :disabled="days >= 90" @click="step(1)">+</button>
-        </span>
+        <NumberStepper
+          v-model="days"
+          :min="1"
+          :max="90"
+          label="Días hábiles disponibles"
+          less-label="Un día menos"
+          more-label="Un día más"
+        />
         {{ days === 1 ? 'día hábil' : 'días hábiles' }}
-        <span v-if="selected">descansas {{ selected.calendarDays }} seguidos</span>
+        <span class="result">
+          <template v-if="selected">descansas {{ selected.calendarDays }} seguidos</template>
+          en
+          <NumberStepper
+            v-model="year"
+            :min="currentYear"
+            :max="lastYear"
+            readonly
+            label="Año de las vacaciones"
+            less-label="Año anterior"
+            more-label="Año siguiente"
+          />
+        </span>
       </h1>
       <p v-if="!valid" role="alert">Escribe un número entero entre 1 y 90.</p>
+      <p v-else-if="!selected" role="alert">En {{ year }} ya no caben {{ days }} días hábiles. Prueba el año siguiente.</p>
     </header>
 
     <template v-if="selected">
@@ -97,14 +121,14 @@ function download() {
         <button type="button" class="plain" @click="download">Descargar CSV</button>
       </section>
 
-      <section v-if="selected">
+      <section>
         <h2>En el almanaque</h2>
         <label>
           Probar otra fecha de inicio
-          <input v-model="date" type="date" :min="now" :max="maxDate" @input="picked = undefined" />
+          <input v-model="date" type="date" :min="minDate" :max="maxDate" @input="picked = undefined" />
         </label>
-        <p v-if="date && !custom" role="alert">Elige una fecha desde hoy que termine antes de {{ lastYear + 1 }}.</p>
-        <RangeCalendar :vacation="selected" :holidays="holidays" />
+        <p v-if="date && !custom" role="alert">Elige una fecha de {{ year }}, desde hoy, que alcance a terminar ese año.</p>
+        <RangeCalendar v-if="selected" :vacation="selected" :holidays="holidays" />
       </section>
     </div>
   </main>

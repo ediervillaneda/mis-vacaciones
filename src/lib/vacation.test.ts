@@ -38,7 +38,7 @@ describe('simulate', () => {
 })
 
 describe('rank', () => {
-  const top = rank('2026-12-23', 2028, 15, holidays)
+  const top = rank('2026-12-23', 2027, 15, holidays)
 
   it('devuelve 10 fechas futuras ordenadas por descanso', () => {
     expect(top).toHaveLength(10)
@@ -48,6 +48,9 @@ describe('rank', () => {
   })
 
   it('no pasa del último año pedido', () => {
-    expect(rank('2028-12-01', 2028, 15, holidays).every((v) => v.returnDay <= '2028-12-31')).toBe(true)
+    const results = rank('2027-12-01', 2027, 5, holidays, 100)
+    expect(results.every((v) => v.end <= '2027-12-31')).toBe(true)
+    // Vale terminar el 31 aunque el regreso ya sea en enero.
+    expect(results.some((v) => v.end === '2027-12-31' && v.returnDay > '2027-12-31')).toBe(true)
   })
 })

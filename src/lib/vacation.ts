@@ -54,8 +54,8 @@ export function simulate(from: IsoDate, businessDays: number, holidays: Readonly
 }
 
 /**
- * Mejores fechas desde `from` hasta `lastYear`. Descarta las que terminan
- * después de `lastYear`.
+ * Mejores fechas desde `from`. El último día de vacaciones no pasa del
+ * 31 de diciembre de `lastYear`; el descanso pegado sí puede pasar.
  */
 export function rank(
   from: IsoDate,
@@ -68,7 +68,7 @@ export function rank(
   for (let date = from; yearOf(date) <= lastYear; date = addDays(date, 1)) {
     if (!isBusinessDay(date, holidays)) continue
     const vacation = simulate(date, businessDays, holidays)
-    if (yearOf(vacation.returnDay) > lastYear) break
+    if (yearOf(vacation.end) > lastYear) break
     results.push(vacation)
   }
   return results
