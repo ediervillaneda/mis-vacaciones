@@ -89,3 +89,4 @@ body { position: relative; overflow-x: hidden; }
 
 footer { text-align: center; font-size: 0.8rem; padding: 0 1rem 1.5rem; }
 footer a { color: inherit; }
+.ribbon svg { width: 1.1em; height: 1.1em; margin-right: 0.35em; vertical-align: -0.2em; fill: currentColor; }
