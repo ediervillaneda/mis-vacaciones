@@ -119,7 +119,7 @@ Requiere Node.js 22.12 o superior (22, 24 o 26 en adelante).
 npm install
 npm run dev       # servidor local
 npm test          # pruebas
-npm run build     # revisa tipos y genera dist/
+npm run build     # pruebas, revisión de tipos y genera dist/
 npm run preview   # sirve dist/
 ```
 
@@ -129,7 +129,7 @@ npm run preview   # sirve dist/
 
 Sitio: <https://vacaciones.edier.me>
 
-Cada `push` a `main` lo publica en Cloudflare Workers: corre las pruebas, compila y despliega según `wrangler.jsonc`. Si una prueba falla, no se publica.
+Cada `push` a `main` lo publica en Cloudflare Workers: corre las pruebas, compila y despliega según `wrangler.jsonc`. Cada rama tiene además una vista previa. `main` solo recibe cambios por Pull Request, y si una prueba falla no se puede mergear ni se publica.
 
 ### Estructura
 
