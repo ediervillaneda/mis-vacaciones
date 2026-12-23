@@ -42,6 +42,7 @@ function download() {
 </script>
 
 <template>
+  <a class="ribbon" href="https://github.com/ediervillaneda/mis-vacaciones">Ver en GitHub</a>
   <main>
     <header>
       <h1>
@@ -93,4 +94,5 @@ function download() {
       </section>
     </div>
   </main>
+  <footer>Hecho por <a href="https://edier.me/">Edier</a></footer>
 </template>
