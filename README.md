@@ -8,7 +8,7 @@ Con los días hábiles que tienes disponibles, prueba cada fecha posible y muest
 
 ## Qué puedes hacer
 
-- Escribir cuántos días hábiles tienes (de 1 a 90).
+- Elegir cuántos días hábiles tienes (de 1 a 90) y para qué año.
 - Ver las 10 mejores fechas de inicio.
 - Probar una fecha específica.
 - Ver el descanso día por día y en el calendario.
@@ -32,7 +32,7 @@ Sigue el modo claro u oscuro del navegador. No tiene servidor, no guarda datos n
 4. **Descanso real:** va desde el día siguiente a tu último día de trabajo hasta el día anterior a tu regreso. Incluye los fines de semana y festivos pegados antes y después.
 5. **Ranking:** más días de descanso primero; en empate, la fecha más cercana.
 
-El ranking va desde hoy, o desde la fecha que pruebes, hasta el 31 de diciembre del año siguiente. El último día de vacaciones no pasa de esa fecha; el fin de semana o festivo pegado sí puede. Varias opciones pueden traslaparse.
+El ranking es de un año, que se elige junto al resultado; por defecto, el siguiente. Las vacaciones empiezan y terminan dentro de ese año (el fin de semana o festivo pegado puede pasar a enero). En el año en curso, parte de hoy. Si escribes una fecha, el ranking parte de ella. Varias opciones pueden traslaparse.
 
 ### Ejemplo
 
@@ -138,6 +138,7 @@ src/
 ├── App.vue                  # pantalla principal
 ├── components/
 │   ├── DayStrip.vue         # descanso día por día
+│   ├── NumberStepper.vue    # control de días y año
 │   └── RangeCalendar.vue    # calendario
 ├── lib/
 │   ├── holidays.ts          # festivos
