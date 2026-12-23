@@ -150,3 +150,7 @@ src/
 ```
 
 Hecha con Vue 3, TypeScript, Vite y Vitest. Es una reescritura web de `VacationOptimizer`, una aplicación de consola en C#.
+
+## Licencia
+
+[MIT](LICENSE)
