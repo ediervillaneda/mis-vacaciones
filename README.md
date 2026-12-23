@@ -32,7 +32,7 @@ Sigue el modo claro u oscuro del navegador. No tiene servidor, no guarda datos n
 4. **Descanso real:** va desde el día siguiente a tu último día de trabajo hasta el día anterior a tu regreso. Incluye los fines de semana y festivos pegados antes y después.
 5. **Ranking:** más días de descanso primero; en empate, la fecha más cercana.
 
-El ranking va desde hoy hasta el 31 de diciembre de dentro de dos años. Se descartan las opciones cuyo regreso cae después. Varias opciones pueden traslaparse.
+El ranking va desde hoy, o desde la fecha que pruebes, hasta el 31 de diciembre del año siguiente. El último día de vacaciones no pasa de esa fecha; el fin de semana o festivo pegado sí puede. Varias opciones pueden traslaparse.
 
 ### Ejemplo
 

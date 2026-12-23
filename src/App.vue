@@ -8,7 +8,7 @@ import { holidaysBetween } from './lib/holidays'
 import { rank, simulate, type Vacation } from './lib/vacation'
 
 const now = today()
-const lastYear = yearOf(now) + 2
+const lastYear = yearOf(now) + 1
 // Un año extra a cada lado: un descanso puede cruzar el cambio de año.
 const holidays = holidaysBetween(yearOf(now) - 1, lastYear + 1)
 const maxDate = `${lastYear}-12-31`
@@ -19,12 +19,14 @@ const picked = ref<Vacation>()
 const touched = ref(false)
 
 const valid = computed(() => Number.isInteger(days.value) && days.value >= 1 && days.value <= 90)
-const ranking = computed(() => (valid.value ? rank(now, lastYear, days.value, holidays) : []))
+// La fecha elegida, si está en el rango, es también el punto de partida del ranking.
+const from = computed(() => (date.value >= now && date.value <= maxDate ? date.value : now))
+const ranking = computed(() => (valid.value ? rank(from.value, lastYear, days.value, holidays) : []))
 
 const custom = computed(() => {
   if (!valid.value || !date.value || date.value < now || date.value > maxDate) return undefined
   const result = simulate(date.value, days.value, holidays)
-  return yearOf(result.returnDay) <= lastYear ? result : undefined
+  return yearOf(result.end) <= lastYear ? result : undefined
 })
 
 const selected = computed(() => {
