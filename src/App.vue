@@ -16,6 +16,7 @@ const maxDate = `${lastYear}-12-31`
 const days = ref(15)
 const date = ref<IsoDate>('')
 const picked = ref<Vacation>()
+const touched = ref(false)
 
 const valid = computed(() => Number.isInteger(days.value) && days.value >= 1 && days.value <= 90)
 const ranking = computed(() => (valid.value ? rank(now, lastYear, days.value, holidays) : []))
@@ -32,6 +33,10 @@ const selected = computed(() => {
 })
 
 const longest = computed(() => ranking.value[0]?.calendarDays ?? 1)
+
+function step(delta: number) {
+  days.value = Math.min(90, Math.max(1, Math.round(Number(days.value) || 0) + delta))
+}
 
 function download() {
   const url = URL.createObjectURL(new Blob([toCsv(ranking.value)], { type: 'text/csv' }))
@@ -52,7 +57,11 @@ function download() {
     <header>
       <h1>
         Con
-        <input v-model.number="days" type="number" min="1" max="90" aria-label="Días hábiles disponibles" />
+        <span class="stepper" :class="{ hint: !touched }" @pointerdown="touched = true" @keydown="touched = true">
+          <button type="button" aria-label="Un día menos" :disabled="!(days > 1)" @click="step(-1)">−</button>
+          <input v-model.number="days" type="number" inputmode="numeric" min="1" max="90" aria-label="Días hábiles disponibles" />
+          <button type="button" aria-label="Un día más" :disabled="days >= 90" @click="step(1)">+</button>
+        </span>
         {{ days === 1 ? 'día hábil' : 'días hábiles' }}
         <span v-if="selected">descansas {{ selected.calendarDays }} seguidos</span>
       </h1>

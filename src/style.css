@@ -21,11 +21,18 @@ main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.25rem 2rem; }
 
 h1, h2, h3 { font-family: var(--numbers); line-height: 1.05; }
 h1 { font-size: clamp(2.5rem, 8vw, 5rem); font-weight: 700; margin: 0 0 1.5rem; }
-h1 span { display: block; }
-h1 input {
-  width: 2.2em; font: inherit; text-align: center; color: #16233f; background: var(--marker);
-  border: 0; border-bottom: 4px solid var(--ink); padding: 0;
+h1 > span:not(.stepper) { display: block; }
+.stepper { display: inline-flex; vertical-align: bottom; border-bottom: 4px solid var(--ink); }
+.stepper input {
+  width: 1.8em; font: inherit; text-align: center; color: #16233f; background: var(--marker);
+  border: 0; border-radius: 0; padding: 0; appearance: textfield;
 }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.stepper button {
+  width: 1.1em; font: inherit; color: var(--paper); background: var(--ink); border: 0; padding: 0; cursor: pointer;
+}
+.stepper button:hover:enabled { background: var(--red); }
+.stepper button:disabled { opacity: 0.35; cursor: default; }
 h2 { font-size: 1.75rem; font-weight: 600; margin: 0 0 1rem; }
 h3 { font-size: 1.25rem; margin: 1.25rem 0 0.5rem; }
 h3::first-letter { text-transform: uppercase; }
@@ -90,3 +97,13 @@ body { position: relative; overflow-x: hidden; }
 footer { text-align: center; font-size: 0.8rem; padding: 0 1rem 1.5rem; }
 footer a { color: inherit; }
 .ribbon svg { width: 1.1em; height: 1.1em; margin-right: 0.35em; vertical-align: -0.2em; fill: currentColor; }
+
+/* Pista de que el número se puede cambiar: los botones se separan tres veces al cargar. */
+@media (prefers-reduced-motion: no-preference) {
+  .stepper.hint button:enabled { animation: nudge 0.9s ease-in-out 1s 3; }
+  .stepper button:first-child { --push: -5px; }
+  .stepper button:last-child { --push: 5px; }
+}
+@keyframes nudge {
+  50% { translate: var(--push) 0; background: var(--red); }
+}
